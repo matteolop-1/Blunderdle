@@ -1,0 +1,2 @@
+// Built by analysis/build.js
+const DATA={info:{"tacticGames":8228,"days":2198,"themes":["fork","pin","skewer","discovered attack","double check","deflection","attraction","sacrifice","hanging piece","trapped piece","back-rank mate","smothered mate","promotion","advanced pawn","quiet move","zugzwang","x-ray attack","in-between move","clearance","defensive move","exposed king","checkmate","kingside attack","queenside attack"]}};

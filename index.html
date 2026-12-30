@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blunderdle</title>
+<meta name="description" content="Five chess puzzles a day, one for each rating group from under 500 to 2000 and up. Find the best move, then see how many players would have found it.">
+<meta name="theme-color" content="#121110">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="canonical" href="https://blunderdle.com/">
+<meta property="og:url" content="https://blunderdle.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blunderdle: five chess puzzles a day">
+<meta property="og:description" content="Five chess puzzles a day, one for each rating group from under 500 to 2000 and up. Find the best move, then see how many players would have found it.">
+<meta property="og:image" content="https://blunderdle.com/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{--bg:#121110;--bg2:#181614;--ink:#f6f2ec;--paper:#23201d;--tint:#302c28;--line:#4b453e;--edge:#f6f2ec;--shade:#6e1512;--red:#a81c18;--yes:#5fce45;--blue:#8dbdf7;--green:#6a9a52;--light:#eef0d8;--soft:#c4bbb0;--big:"Lilita One","Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+footer{color:var(--soft)}
+body{margin:0;color:var(--ink);color-scheme:dark;font:600 16px/1.45 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip;background:repeating-conic-gradient(var(--bg) 0 25%,var(--bg2) 0 50%) 0 0/180px 180px}
+[hidden]{display:none!important}
+header,main,footer{--side:clamp(262px,30vw,350px);--b:min(100vw - var(--side) - 74px,100dvh - 108px);max-width:calc(var(--b) + var(--side) + 58px);margin:auto;padding-inline:16px}
+header{display:flex;align-items:center;gap:12px;padding-block:14px}
+header h1{font:400 44px/1 var(--big);margin:0;flex:1;letter-spacing:.5px}
+#sound{padding:0;width:48px;display:grid;place-items:center;flex:none}#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}#sound[aria-pressed=false]{color:var(--soft)}
+#logo{width:52px;height:52px;flex:none}
+main{display:grid;grid-template-columns:var(--b) var(--side);gap:26px;align-items:start;justify-content:center}
+#board,#side{border:4px solid var(--line);border-radius:16px;box-shadow:7px 7px 0 var(--shade)}
+#table{position:relative;container-type:inline-size}
+.fx{position:absolute;inset:4px;border-radius:12px;overflow:hidden;pointer-events:none;display:grid;place-content:center;justify-items:center;background:#0009;font-family:var(--big);line-height:1;color:#fff}
+.fx b,.fx em{font-weight:400;font-style:normal;position:relative;-webkit-text-stroke:1.6cqw #121110;paint-order:stroke fill}
+.fx .rays{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85% 0 0 -85%;background:repeating-conic-gradient(#3fae2a88 0 10deg,#0000 0 20deg);border-radius:50%}
+.great b{font-size:25cqw;color:#7be35f}
+.almost b{font-size:17cqw;color:#e8e2d8}.almost em{font-size:21cqw;color:#dba520;margin-top:1cqw}
+.fx i{position:absolute;left:50%;top:50%;width:2.6cqw;height:2.6cqw;opacity:0}
+.elo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:9px 14px;border-radius:12px;background:#f6f2ec;color:#121110}
+.elo b{font:400 31px/1.05 var(--big);white-space:nowrap}
+.elo span{font-weight:800;font-size:13px;line-height:1.15;text-align:right}
+#board{display:block;width:100%;background:var(--green)}
+#side{background:var(--paper);padding:18px;overflow:clip}
+h2{font:400 30px/1.05 var(--big);margin:0 0 8px}
+h3{font-size:16px;font-weight:900;margin:14px 0 6px}
+h3:empty,#top:empty,#all:empty{display:none}
+p{margin:0 0 12px}
+.soft{color:var(--soft)}.small{font-size:14px}
+button{font-family:inherit;font-weight:800;font-size:16px;line-height:1.2;color:var(--ink);background:var(--paper);border:3px solid var(--line);border-radius:12px;min-height:46px;padding:8px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--shade)}
+button:hover{background:var(--tint)}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button.go{background:var(--red);color:#fff;font:400 22px/1.1 var(--big);width:100%;min-height:56px;letter-spacing:.3px;box-shadow:4px 4px 0 var(--shade)}
+button.go:hover{background:#c02620}
+button.go:active{transform:translate(4px,4px);box-shadow:none}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+#said,#sum{outline:0} /* focused only so screen readers read them out */
+.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.dots i{border:3px solid var(--line);border-radius:10px;display:grid;place-items:center;height:46px}
+.dots svg{width:34px;height:34px}
+.dots i:not(.hi,.lo,.now) svg{opacity:.35}
+.dots .now{border-color:var(--edge);background:var(--tint)}
+.dots .hi{border-color:#a9d08f;background:#4f7a3a}.dots .lo{border-color:#dba520;background:#3a2d10}
+label[for=move]{font-weight:900}
+.entry{margin:6px 0 8px}
+#move{width:100%;font-family:inherit;font-weight:900;font-size:26px;color:#1b1816;background:#fff;border:3px solid var(--edge);border-radius:12px;padding:10px 14px;height:60px}
+#move::placeholder{color:#6f675e;font-weight:600}
+#msg{min-height:3em;margin:0 0 8px}
+#msg.bad{color:#ff9a8f}
+.hit{margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.pct{font:400 66px/.95 var(--big);color:var(--yes)}
+#stamp{font:400 20px/1 var(--big);border:3px solid var(--line);border-radius:10px;padding:8px 11px;transform:rotate(-6deg);background:#4f7a3a;color:#fff;border-color:#a9d08f;white-space:nowrap}
+#stamp.lo{background:#6e1512;border-color:#e0675c}
+#said{font-weight:800}
+.best{border:3px solid var(--blue);border-radius:12px;padding:8px 12px;margin:12px 0;overflow-wrap:break-word}.best b{color:var(--blue);font:400 22px/1.1 var(--big)}
+.bar{display:grid;grid-template-columns:4.7em minmax(0,1fr) 2.7em;gap:8px;align-items:center;margin-bottom:5px;font-weight:800}
+.bar span:last-child{text-align:right}
+.bar div{background:#38332e;border-radius:6px}
+.bar b{display:block;height:20px;border-radius:6px;background:#b4d3a4;min-width:5px;transform-origin:left}
+.bar.you{color:var(--yes)}.bar.you b{background:#3fae2a}
+#score{font:400 66px/1 var(--big);color:var(--yes);white-space:nowrap}#score small{font-size:30px;color:var(--ink)}
+.res{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;text-align:left;margin-bottom:7px;padding:5px 12px 5px 6px;box-shadow:none;border-color:var(--line)}
+.res svg{width:40px;height:40px;grid-row:1/3}
+.res small{font-size:14px;font-weight:600;color:var(--soft);grid-column:2}
+.res strong{grid-row:1/3;grid-column:3;font:400 24px/1 var(--big)}
+.res:active{transform:none}
+.res[aria-pressed=true]{border-color:var(--edge);background:var(--tint)}.res[aria-pressed=true] small{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;text-align:center;font-size:14px}
+.stats b{display:block;font:400 30px/1.1 var(--big)}
+footer{padding-block:26px 32px;font-size:14px}
+dialog{color:var(--ink);background:var(--paper);border:4px solid var(--line);border-radius:16px;padding:22px;width:min(580px,calc(100vw - 24px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#000b}
+#again{width:100%;margin:5px 0 12px}
+#big{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:#0b0a0a;padding:3dvh 16px;overflow:hidden}
+:root:has(#big[open]){overflow:hidden}
+#big[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:2dvh;justify-items:center}
+#big p{margin:0;text-align:center;font:400 min(20dvh,34vw)/.95 var(--big);color:var(--yes);font-variant-numeric:tabular-nums}
+#big small{display:block;font-size:min(5dvh,30px);line-height:1.2;color:var(--ink)}
+#big svg{width:100%;height:100%;max-height:38dvh;align-self:center}
+#big .stats{grid-template-columns:repeat(4,1fr);gap:10px;width:min(640px,100%);margin:0;line-height:1.25}
+#big .stats div{background:var(--paper);border:3px solid var(--line);border-radius:12px;padding:8px 4px}
+#big .stats b{color:var(--yes)}
+#next5{font-weight:800;font-variant-numeric:tabular-nums}
+#big .pair{display:flex;gap:14px;width:min(640px,100%);justify-content:center}
+#big .go{flex:0 1 340px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.keys div{background:var(--green);color:#fff;border:3px solid var(--line);border-radius:12px;padding:6px;text-align:center;font-weight:800;text-shadow:0 1px 2px #0006}
+.keys svg{width:56px;height:56px;display:block;margin:auto}
+.keys b{font:400 26px/1.1 var(--big);display:block}
+dl{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;margin:0 0 18px}
+dt{font:400 20px/1.3 var(--big);color:var(--yes)}dd{margin:0}
+@media(max-width:700px){header,main,footer{--b:100%;max-width:640px}main{grid-template-columns:minmax(0,1fr);gap:20px}header h1{font-size:34px}#logo{width:44px;height:44px}#help{font-size:14px;padding:8px 10px}#help span{display:none}header{gap:9px}#big .stats{grid-template-columns:1fr 1fr;gap:8px}#big .stats div{padding:5px 4px}#big .go{font-size:19px;padding:6px 8px}#board,#side{box-shadow:5px 5px 0 var(--shade)}}
+@media(prefers-reduced-motion:no-preference){
+.great{animation:fade 1.6s both}.almost{animation:fade 2.1s both}@keyframes fade{0%,100%{opacity:0}8%,82%{opacity:1}}
+.great .rays{animation:spin 1.6s ease-out both}@keyframes spin{from{transform:scale(0) rotate(-40deg)}35%{transform:scale(1) rotate(0)}to{transform:scale(1.1) rotate(25deg)}}
+.great b{animation:pop 1.6s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{0%{transform:scale(0) rotate(-18deg)}22%{transform:scale(1.18) rotate(-5deg)}34%,80%{transform:scale(1) rotate(-5deg)}100%{transform:scale(1.5) rotate(-5deg)}}
+.fx i{animation:fly2 1.2s .2s ease-out}@keyframes fly2{0%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(500deg)}}
+.almost b{animation:groan .95s ease-out both}@keyframes groan{0%{transform:scale(.3);letter-spacing:-.05em;opacity:0}100%{transform:scale(1);letter-spacing:.07em;opacity:1}}
+.almost em{animation:slam 1.25s .75s both}@keyframes slam{0%{transform:scale(3) rotate(10deg);opacity:0}16%{transform:scale(1) rotate(-4deg);opacity:1}24%{transform:translateX(-3cqw) rotate(-6deg)}32%{transform:translateX(3cqw) rotate(-2deg)}40%{transform:translateX(-2cqw) rotate(-5deg)}48%{transform:translateX(2cqw) rotate(-3deg)}56%,100%{transform:rotate(-4deg)}}
+#board.jolt{animation:jolt .4s .87s}@keyframes jolt{25%{transform:translate(-7px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-3px,2px)}}
+.bar b{animation:grow .5s ease-out backwards}@keyframes grow{from{transform:scaleX(0)}}
+#stamp{animation:stamp .35s .15s cubic-bezier(.2,1.6,.5,1) backwards}@keyframes stamp{from{transform:rotate(12deg) scale(2);opacity:0}}
+.bit{position:absolute;left:70%;top:50%;width:11px;height:11px;pointer-events:none;opacity:0;animation:fly .9s .3s ease-out}@keyframes fly{0%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(300deg)}}
+}
+@media(max-width:480px){header{gap:7px}#logo{width:36px;height:36px}#sound{width:42px}#help{font-size:12px;padding:6px 8px}header h1{font-size:min(34px,calc((100vw - 236px)/5))}}
+</style>
+</head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<header>
+  <svg id="logo" viewBox="0 0 100 100" aria-hidden="true"></svg>
+  <h1>Blunderdle</h1><button id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="help" type="button">How to type<span> moves</span></button>
+</header>
+<main>
+  <div id="table"><svg id="board" viewBox="0 0 800 800" role="img"></svg></div>
+  <section id="side">
+    <div id="start">
+      <h2>Five puzzles. One try each.</h2>
+      <p class="soft">One for each rating group, from under 500 to 2000 and up. Type your move, then see how many players at that rating find it.</p>
+      <form id="pick">
+        <button class="go" id="begin">Play today's five</button>
+      </form>
+    </div>
+    <div id="play" hidden>
+      <div class="dots" id="dots" role="img"></div>
+      <div class="elo"><b id="elo"></b><span>rapid<br>rating</span></div>
+      <div id="ask">
+        <h2 id="turn"></h2>
+        <p class="soft" id="who"></p>
+        <form id="form">
+          <label for="move">What would you play?</label>
+          <div class="entry"><input id="move" placeholder="e.g. Nf3" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="12" aria-describedby="msg"></div>
+          <p id="msg" aria-live="polite"></p>
+          <button class="go" id="lock">Lock in move</button>
+        </form>
+      </div>
+      <div id="reveal" hidden>
+        <div class="hit"><div class="pct" id="pct"></div><div id="stamp"></div></div>
+        <p id="said" tabindex="-1"></p>
+        <div class="best" id="best"></div>
+        <button class="go" id="next" type="button"></button>
+        <h3 id="topHead"></h3><div id="top"></div>
+        <p class="soft" id="note" style="margin-top:12px;font-size:14px"></p>
+      </div>
+    </div>
+    <div id="done" hidden>
+      <div id="score"></div>
+      <p id="sum" tabindex="-1"></p>
+      <div id="list"></div>
+      <button id="again" type="button">Back to my score</button>
+      <button class="go" id="copy" type="button">Copy result to share</button>
+      <p class="soft" id="clock" style="margin:14px 0 0;text-align:center"></p>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<dialog id="big" aria-labelledby="bigSaid">
+  <p><span id="count" aria-hidden="true">0</span><small aria-hidden="true" id="outOf">out of 500</small></p>
+  <svg viewBox="20 12 60 80" aria-hidden="true" id="pawn"></svg>
+  <span id="bigSaid" hidden></span>
+  <div class="stats" id="stats"></div>
+  <div id="next5"></div>
+  <div class="pair"><button class="go" id="answers" type="button" autofocus>See my answers</button></div>
+</dialog>
+
+<dialog id="guide" aria-labelledby="gh">
+  <h2 id="gh" tabindex="-1" autofocus style="outline:0">How to type a move</h2>
+  <p>Type the piece's letter, then the square it moves to. Squares are a letter (a to h) and a number (1 to 8), shown along the edges of the board.</p>
+  <div class="keys" id="keys"></div>
+  <dl>
+    <dt>e4</dt><dd>A pawn has no letter. Just type the square.</dd>
+    <dt>Nf3</dt><dd>Knight moves to f3. It's N because K is the king.</dd>
+    <dt>Bxe5</dt><dd>Add an x to take. Here a bishop takes on e5.</dd>
+    <dt>exd5</dt><dd>When a pawn takes, start with the column it came from.</dd>
+    <dt>O-O</dt><dd>Castle on the king's side. O-O-O is the queen's side.</dd>
+    <dt>Nbd2</dt><dd>If two knights can reach d2, add the column of the one you mean.</dd>
+    <dt>e8=Q</dt><dd>A pawn reaches the end and becomes a queen.</dd>
+    <dt>+ and #</dt><dd>Check and checkmate. You can leave these out here.</dd>
+  </dl>
+  <button class="go" id="close" type="button">Got it</button>
+</dialog>
+
+<script src="chess.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* One puzzle for each rating group, easiest first */
+const GROUP=['Under 500','500 to 1000','1000 to 1500','1500 to 2000','2000 and up'];
+const WHO=['under 500','rated 500 to 1000','rated 1000 to 1500','rated 1500 to 2000','rated 2000 and up'];
+
+/* data.js and the files in days/ (100 days each) are built by analysis/build.js from Lichess's open data */
+const {info}=DATA;
+
+/* Original piece drawings */
+const SHAPE={
+p:'M50 16a16 16 0 0 1 11 27.5q6 2 6 5.500q0 3-8 3q1 14 12 22q5 4 5 10q0 4-4 4H28q-4 0-4-4q0-6 5-10q11-8 12-22q-8 0-8-3q0-3.500 6-5.500A16 16 0 0 1 50 16z',
+r:'M25 18h12v8h8v-8h10v8h8v-8h12v18q0 3-3 4l-5 3l3 27q8 3 8 12q0 6-4 6H26q-4 0-4-6q0-9 8-12l3-27l-5-3q-3-1-3-4z',
+b:'M50 8a6 6 0 0 1 4 11q16 13 15 28q-1 8-9 11q5 1 5 4t-5 3q1 8 12 11q6 2 6 8q0 4-4 4H26q-4 0-4-4q0-6 6-8q11-3 12-11q-5 0-5-3t5-4q-8-3-9-11q-1-15 15-28A6 6 0 0 1 50 8z',
+n:'M40 10q5 3 8 9q28 4 30 45q0 7-1 11q3 2 3 8q0 5-4 5H28q-4 0-4-5q0-7 5-10q2-13 18-24q-5 2-11 3q-4 7-10 7q-9-1-9-9q0-5 8-14q3-11 7-14q-1-7 5-12z',
+q:'M15 23a6 6 0 0 1 6 9l11 13l-1-20a6 6 0 1 1 6-1l10 17l1-20a6 6 0 1 1 4 0l1 20l10-17a6 6 0 1 1 6 1l-1 20l11-13a6 6 0 1 1 5 3L74 67q6 4 6 12q0 9-5 9H25q-5 0-5-9q0-8 6-12L16 35a6 6 0 0 1-1-12z',
+k:'M46 6h8v7h7v8h-7v8q5-5 13-5q18 1 18 17q0 12-12 25q6 4 6 13q0 9-5 9H26q-5 0-5-9q0-9 6-13q-12-13-12-25q0-16 18-17q8 0 13 5v-8h-7v-8h7z'};
+const MARK={b:'M57 30L48 42',q:'M29 68q21-6 42 0',k:'M29 67q21-6 42 0',r:'M34 43h32M31 70h38',n:'M38 31h.1',p:''};
+$('defs').innerHTML=Object.entries(SHAPE).map(([k,d])=>`<clipPath id="c${k}"><path d="${d}"/></clipPath>`+
+ [['w','#fbfaf7','#cfccc5','#55524e'],['b','#63605c','#403e3b','#262422'],['y','#dba520','#a87b12','#4d3807']].map(([c,f,s,o])=>
+ `<symbol id="${c+k}" viewBox="0 0 100 100"><path d="${d}" fill="${s}"/><g clip-path="url(#c${k})"><path d="${d}" fill="${f}" transform="translate(-8 -3)"/></g><path d="${d}" fill="none" stroke="${o}" stroke-width="3" stroke-linejoin="round"/><path d="${MARK[k]}" fill="none" stroke="${c==='w'?o:'#b5b1aa'}" stroke-width="${k==='n'?7:3.5}" stroke-linecap="round"/></symbol>`).join('')).join('');
+$('keys').innerHTML=[['p','Pawn','none'],['n','Knight','N'],['b','Bishop','B'],['r','Rook','R'],['q','Queen','Q'],['k','King','K']]
+ .map(([k,n,l])=>`<div><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#w${k}"/></svg><b>${l}</b>${n}</div>`).join('');
+
+/* Board */
+const NAMES={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const icon=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${k}"/></svg>`;
+/* Logo: the chess mark for a blunder in a round speech bubble; each dot is a tiny board square */
+const LOGO='<path d="M50 4a43 43 0 1 1-14 83.700L14 98L20 78.500A43 43 0 0 1 50 4z" fill="#b8211c"/><path d="M50 4a43 43 0 0 1 30 74A50 50 0 0 0 50 4z" fill="#8a1613"/>'
+ +[31,66].map(x=>`<g transform="translate(${x} 46) skewX(-7) scale(1.3)"><path d="M-9 -12a9.500 9.500 0 1 1 14 9q-5 3-5 9" fill="none" stroke="#fff" stroke-width="5.600" stroke-linecap="round"/><path d="M0 12l5 5l-5 5l-5-5z" fill="#fff"/></g>`).join('');
+$('logo').innerHTML=LOGO;
+/* Opening poster: a knight leaps over a king that has just fallen */
+function poster(){
+  let h='';for(let y=0;y<8;y++)for(let x=0;x<8;x++)h+=`<rect x="${x*100}" y="${y*100}" width="100" height="100" fill="${(x+y)%2?'#6a9a52':'#eef0d8'}"/>`;
+  h+='<ellipse cx="350" cy="716" rx="215" ry="30" fill="#211a16" opacity=".28"/><ellipse cx="640" cy="742" rx="145" ry="20" fill="#211a16" opacity=".28"/>'
+   +'<path d="M96 640V420Q96 250 250 200" fill="none" stroke="#b8211c" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 38"/>'
+   +'<use href="#bp" x="20" y="630" width="130" height="130"/><use href="#bk" x="0" y="0" width="290" height="290" transform="translate(790 485) rotate(82)"/>'
+   +'<use href="#wn" x="95" y="95" width="590" height="590" transform="rotate(-9 390 390)"/>'
+   +'<g transform="translate(490 30) scale(2.7) rotate(6 50 50)">'+LOGO+'</g>';
+  $('board').innerHTML=h;$('board').setAttribute('aria-label','A white knight leaping past a fallen black king, with the chess mark for a blunder');
+}
+/* Slide in the move that was just played */
+function slide(){
+  const el=$('board').querySelector('[data-last]');if(!el)return;
+  /* the clack plays as the piece lands; captures get a sharper double clack */
+  clearTimeout(landing);landing=setTimeout(()=>{if(audio?.state==='running')play(last.captured?'take':'move')},calm.matches?0:610);
+  if(calm.matches)return;
+  el.parentNode.append(el);
+  el.animate([{transform:`translate(${el.dataset.dx}px,${el.dataset.dy}px)`},{transform:'none'}],{duration:420,delay:250,easing:'ease-in-out',fill:'backwards'});
+}
+function draw(game,last,arrow,best,miss){
+  const flip=!!last&&game.turn()==='b', at=s=>{const x='abcdefgh'.indexOf(s[0]),y=8-s[1];return flip?[7-x,7-y]:[x,y]};
+  let h='',say=[];
+  for(let r=1;r<9;r++)for(const f of 'abcdefgh'){
+    const s=f+r,[x,y]=at(s),dark=(x+y)%2,hi=last&&(s===last.from||s===last.to);
+    h+=`<rect x="${x*100}" y="${y*100}" width="100" height="100" fill="${hi?(dark?'#6796ad':'#b5d3df'):(dark?'#6a9a52':'#eef0d8')}"/>`;
+    const t=`font-size="21" font-weight="700" font-family="Nunito,sans-serif" fill="${dark?'#eef0d8':'#5d7d3f'}"`;
+    if(x===0)h+=`<text x="5" y="${y*100+23}" ${t}>${r}</text>`;
+    if(y===7)h+=`<text x="${x*100+95}" y="793" text-anchor="end" ${t}>${f}</text>`;
+    const p=game.get(s);
+    if(p){h+=`<use href="#${p.color+p.type}" x="${x*100+3}" y="${y*100+3}" width="94" height="94"${last&&s===last.to?` data-last data-dx="${(at(last.from)[0]-x)*100}" data-dy="${(at(last.from)[1]-y)*100}"`:''}/>`;say.push((p.color==='w'?'white ':'black ')+NAMES[p.type]+' '+s)}
+  }
+  const point=(m,col)=>{
+    const [a,b]=at(m.from),[c,d]=at(m.to),L=Math.hypot(c-a,d-b)*100,g=Math.atan2(d-b,c-a)*180/Math.PI;
+    h+=`<path d="M28 -11H${L-38}V-32L${L} 0L${L-38} 32V11H28z" fill="${col}" opacity=".85" transform="translate(${a*100+50} ${b*100+50}) rotate(${g})"/>`;
+  };
+  if(best&&!(arrow&&arrow.san===best.san))point(best,'#1f63d6');
+  if(arrow)point(arrow,miss?'#c8261f':best&&arrow.san===best.san?'#1f63d6':'#2a2522') /* red only for a miss, blue for the engine's move */;
+  $('board').innerHTML=h;
+  $('board').setAttribute('aria-label',(last?(flip?'Black':'White')+' to move. ':'Starting position. ')+say.join(', '));
+}
+
+/* Storage: falls back to memory if the browser blocks it */
+const mem={};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return mem[k]||null}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+/* A new day starts at 2 a.m. Central Time for everyone, wherever they are. Day 1 is December 29, 2026. */
+const central=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric'});
+const dayNo=(t=Date.now())=>{const p={};for(const x of central.formatToParts(t))p[x.type]=+x.value;
+  return Math.round((Date.UTC(p.year,p.month-1,p.day)-Date.UTC(2026,11,29))/864e5)+(p.hour<2?0:1)};
+/* The moment the next day starts, found by halving; this stays right when the clocks change */
+function nextDay(){let a=Date.now(),b=a+26*36e5;const d=dayNo(a);while(b-a>500){const m=(a+b)/2;dayNo(m)>d?b=m:a=m}return Math.round(b/1000)*1000}
+
+const day=dayNo(), KEY='crowdmoves:v11:'+day, STATS='crowdmoves:stats';
+/* The same five puzzles for everyone, a new set each day */
+const mod=(a,n)=>((a%n)+n)%n;
+let today=[];
+const turn=mod(day-1,info.days),block=Math.floor(turn/100);
+const deal=()=>today=DATA.block[turn%100].map(row=>{
+  const [fen,moves,theme,,miss,find,kind]=row,[opp,...rest]=moves.split(' '),g=new Chess(fen);
+  g.move(opp,{sloppy:true});const line=rest.map(m=>g.move(m,{sloppy:true}).san);
+  return {miss:miss.split(',').filter(Boolean).map(x=>x.split(' ')).map(([q,v])=>[q,+v]),fen,opp,line,best:line[0],find,theme:info.themes[theme],kind:kind==='e'?'Endgame':'Middlegame'}});
+const fetchDay=()=>today.length?Promise.resolve():new Promise((ok,no)=>{
+  const e=document.createElement('script');e.src='days/'+block+'.js';e.onload=()=>DATA.block?ok(deal()):no();e.onerror=()=>{e.remove();no()};document.body.append(e)});
+let st=load(KEY)||{on:false,moves:[],draft:'',seen:0}, game, last, legal, choice=null;
+const stats=()=>load(STATS)||{played:0,streak:0,best:0,last:null};
+
+function setup(i){
+  const p=today[i];game=new Chess(p.fen);last=game.move(p.opp,{sloppy:true});
+  legal=game.moves({verbose:true});
+}
+const solved=i=>st.moves[i]===today[i].best||/#$/.test(st.moves[i]);
+const pts=i=>solved(i)?100:0;
+const total=()=>st.moves.reduce((a,_,i)=>a+pts(i),0);
+const show=id=>['start','play','done'].forEach(x=>$(x).hidden=x!==id);
+const bar=(l,p,you)=>`<div class="bar${you?' you':''}"><span>${l}</span><div><b style="width:${p}%"></b></div><span>${p?p+'%':'rare'}</span></div>`;
+
+/* Turn typed text into a legal move, forgiving about capitals, x and + */
+const clean=s=>s.replace(/0/g,'O').replace(/^o-o(-o)?/i,m=>m.toUpperCase()).replace(/[x+#=!?\s:]/g,'');
+function read(text){
+  const t=clean(text.trim());
+  if(!t)return {msg:''};
+  const uniq=a=>a.length===1?a[0]:null;
+  const m=uniq(legal.filter(m=>clean(m.san)===t))||uniq(legal.filter(m=>clean(m.san).toLowerCase()===t.toLowerCase()))
+    ||legal.find(m=>m.from+m.to===t.toLowerCase());
+  if(m){
+    const how=m.san[0]==='O'?'castles':m.captured?`takes the ${NAMES[m.captured]} on ${m.to}`:`goes to ${m.to}`;
+    return {m,msg:`${m.san}: ${NAMES[m.piece]} ${how}`};
+  }
+  const sq=t.match(/^([nbrqk])[a-h1-8]?([a-h][1-8])$/i);
+  if(sq){
+    const c=legal.filter(m=>m.piece===sq[1].toLowerCase()&&m.to===sq[2].toLowerCase());
+    if(c.length>1)return {bad:1,msg:`Two pieces can go there. Type ${c.map(m=>m.san).join(' or ')}.`};
+    return {bad:1,msg:`Your ${NAMES[sq[1].toLowerCase()]} can't move to ${sq[2].toLowerCase()} here. Try another move.`};
+  }
+  if(/^[a-h][1-8]$/i.test(t)){
+    const c=legal.filter(m=>m.piece==='p'&&m.to===t.toLowerCase());
+    if(c.some(m=>m.promotion))return {bad:1,msg:'Add what the pawn becomes, like '+c.find(m=>m.promotion==='q').san+'.'};
+    if(c.length)return {bad:1,msg:`To take with a pawn, type ${c.map(m=>m.san).join(' or ')}.`};
+    return {bad:1,msg:`No pawn can move to ${t.toLowerCase()} here. For another piece, add its letter first.`};
+  }
+  if(/^([a-h]?[a-h][18])$/i.test(t))return {bad:1,msg:'Add what the pawn becomes, like e8=Q.'};
+  return {bad:1,msg:'That isn\'t a move yet. Tap "How to type" at the top if you\'re stuck.'};
+}
+function typed(submit){
+  const r=read($('move').value);choice=r.m||null;
+  const short=!submit&&!r.m&&$('move').value.trim().length<3;
+  $('msg').textContent=short?'':(r.msg||(submit?'Type a move first.':''));
+  $('msg').className=r.bad&&!short?'bad':'';
+  draw(game,last,choice);
+  return choice;
+}
+const PIECE=i=>solved(i)?'wq':'yp';
+/* A piece set down firmly on a wooden board. Tune it with these four numbers:
+   pitch in Hz, snap (sharpness of the contact, 0 to 1), length in ms, loud (0 to 1). */
+const MOVE={pitch:200,snap:.85,length:26,loud:.9};
+function tapWave(rate,pitch){
+  const d=new Float32Array(Math.floor(rate*.3)),fade=MOVE.length/1000;let n1=0,n2=0,low=0,peak=0;
+  for(let i=0;i<d.length;i++){
+    const t=i/rate,f=MOVE.pitch*pitch;let body=0;
+    for(const [m,v,q] of [[1,1,1],[1.52,.6,.75],[2.31,.35,.5],[3.4,.18,.3]])body+=v*Math.sin(2*Math.PI*f*m*t)*Math.exp(-t/(fade*q));
+    n1+=((Math.random()*2-1)-n1)*.35;n2+=(n1-n2)*.06; /* n1-n2 keeps the middle of the noise: no rumble, no hiss */
+    const x=Math.tanh(1.6*(body*.6+(n1-n2)*MOVE.snap*5*Math.exp(-t/.0025)))*Math.min(1,t/.0004);
+    low+=(x-low)*(.32+.4*Math.exp(-t/.003));d[i]=low;peak=Math.max(peak,Math.abs(low))}
+  return d.map(x=>x/peak*MOVE.loud);
+}
+function tap(ctx,out,t,pitch,vol){
+  const d=tapWave(ctx.sampleRate,pitch),b=ctx.createBuffer(1,d.length,ctx.sampleRate),s=ctx.createBufferSource(),g=ctx.createGain();
+  b.copyToChannel(d,0);s.buffer=b;g.gain.value=vol;s.connect(g).connect(out);s.start(t);
+}
+/* Sounds are made from scratch here, so there are no audio files. t is the start time. */
+function notes(ctx,out,good,t){
+  const tone=(type,from,to,at,len,vol)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;
+    o.frequency.setValueAtTime(from,t+at);o.frequency.exponentialRampToValueAtTime(to,t+at+len);
+    g.gain.setValueAtTime(0.0001,t+at);g.gain.exponentialRampToValueAtTime(vol,t+at+.008);g.gain.exponentialRampToValueAtTime(0.0001,t+at+len);
+    o.connect(g).connect(out);o.start(t+at);o.stop(t+at+len+.02)};
+  const knock=(at,pitch,vol)=>{ /* a wooden piece landing on the board */
+    const n=Math.floor(ctx.sampleRate*.05),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**4;
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=pitch*6;g.gain.value=vol;
+    s.connect(f).connect(g).connect(out);s.start(t+at);tone('sine',pitch,pitch*.5,at,.09,vol*.8)};
+  if(good==='move')tap(ctx,out,t,1,1);
+  else if(good==='take'){tap(ctx,out,t,1.25,.6);tap(ctx,out,t+.045,.95,1)}
+  else if(good){
+    knock(0,200,.5);
+    for(const [f,at,len] of [[659.3,.07,.3],[987.8,.17,.65]]){tone('triangle',f,f,at,len,.46);tone('sine',f*2,f*2,at,len*.6,.12)}
+  }else{
+    knock(0,130,.5);
+    tone('triangle',233,208,.07,.2,.42);tone('triangle',165,131,.26,.42,.46);tone('sine',82,65,.26,.42,.3);
+    knock(.87,95,.6); /* lands with the word "almost!" */
+  }
+}
+let audio,voice,soundOn=load('crowdmoves:sound')!==false;
+let landing;
+function hush(){clearTimeout(landing);voice?.disconnect();voice=null}
+/* Browsers only allow sound after a click, so the first click switches it on */
+function wake(){if(soundOn)try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
+function play(good){
+  hush();if(!soundOn)return;
+  try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    voice=audio.createGain();voice.gain.value=.8;voice.connect(audio.destination);notes(audio,voice,good,audio.currentTime+.03)}catch{}
+}
+/* The pawn filling up: a low, soft tone with a little bubbling that climbs with the score, then the piece-landing tap.
+   It follows the same curve as the count and only reaches its top note at 500. */
+const easeUp=k=>1-(1-k)**2.2;
+function pour(ctx,out,t,score,secs){
+  const N=64,hz=Float32Array.from({length:N},(_,i)=>130+190*easeUp(i/(N-1))*score/500);
+  const g=ctx.createGain(),low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=650;low.connect(g).connect(out);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+.12);g.gain.setValueAtTime(.24,t+secs-.12);g.gain.linearRampToValueAtTime(0,t+secs+.05);
+  const o=ctx.createOscillator(),wob=ctx.createOscillator(),deep=ctx.createGain(),body=ctx.createGain();
+  o.type='triangle';o.frequency.setValueCurveAtTime(hz,t,secs);o.connect(body).connect(low);body.gain.value=.75;
+  wob.frequency.value=8;deep.gain.value=.22;wob.connect(deep).connect(body.gain);
+  for(const x of [o,wob]){x.start(t);x.stop(t+secs+.1)}
+  tap(ctx,out,t+secs,1,.46);
+}
+/* Pop-up over the board after locking in a move */
+let fxTimer;
+function fxOff(){hush();clearTimeout(fxTimer);document.querySelector('.fx')?.remove();$('board').classList.remove('jolt')}
+function fx(good){
+  fxOff();
+  const e=document.createElement('div');e.className='fx '+(good?'great':'almost');e.setAttribute('aria-hidden','true');
+  e.innerHTML=good?'<div class="rays"></div><b>Great!</b>'+(calm.matches?'':Array.from({length:26},(_,i)=>`<i style="--x:${Math.round(Math.cos(i*2.4)*(25+i))}cqw;--y:${Math.round(Math.sin(i*2.4)*(25+i))}cqw;background:${['#7be35f','#8dbdf7','#fff','#d8362d'][i%4]}"></i>`).join(''))
+    :'<b>Ahhhh…</b><em>almost!</em>';
+  $('table').append(e);$('table').scrollIntoView({block:'nearest'});
+  if(!good&&!calm.matches)$('board').classList.add('jolt');
+  play(good);
+  fxTimer=setTimeout(fxOff,good?1600:2100);
+}
+function dots(){
+  const n=st.moves.length;$('elo').textContent=GROUP[$('ask').hidden?n-1:n]; /* the puzzle on screen */
+  $('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<n?(solved(i)?'hi':'lo'):i===n&&!$('ask').hidden?'now':''}">${icon(i<n?PIECE(i):'wp')}</i>`).join('');
+  $('dots').setAttribute('aria-label',`${n} of 5 played, ${total()} points`);
+}
+function stamp(text,g){
+  const e=$('stamp').cloneNode();e.className=g;e.textContent=text;$('stamp').replaceWith(e); /* a fresh node replays the motion */
+  document.querySelectorAll('.bit').forEach(b=>b.remove());
+  if(g==='hi'&&!calm.matches)e.parentNode.insertAdjacentHTML('beforeend',Array.from({length:14},(_,i)=>`<span class="bit" style="--x:${Math.round(Math.cos(i*.45)*(70+i*5))}px;--y:${Math.round(Math.sin(i*.45)*(50+i*4))}px;background:${['#ff7467','#8dbdf7','#8fc070','#ffffff'][i%4]}"></span>`).join(''));
+}
+function ask(){
+  const i=st.moves.length;setup(i);show('play');$('ask').hidden=false;$('reveal').hidden=true;dots();
+  $('turn').textContent=(game.turn()==='w'?'White':'Black')+' to move';
+  $('who').textContent=`Puzzle ${i+1} of 5. Find the best move.`;
+  $('move').value=st.draft||'';typed();if(!st.draft)slide();
+  if(matchMedia('(hover:hover)').matches)$('move').focus({preventScroll:true});
+}
+/* Results: the best move's percentage, then the players who missed it, split between the moves they chose. Most popular first. */
+function choices(i,san){
+  const p=today[i],ok=solved(i),left=100-p.find,all=p.miss.map(([q,v])=>[q,Math.round(v*left/100)]).filter(m=>m[1]);
+  const mine=ok?null:all.find(m=>m[0]===san)||[san,0],rows=all.slice(0,5);
+  if(mine&&!rows.includes(mine))rows.push(mine);
+  const other=left-rows.reduce((a,m)=>a+m[1],0);
+  return {mine:mine?.[1],html:[[p.best,p.find],...rows].sort((a,b)=>b[1]-a[1]).map(m=>bar(m[0],m[1],m[0]===(ok?p.best:san))).join('')+(other>0?bar('Other',other):'')};
+}
+function reveal(i){
+  const san=st.moves[i],p=today[i],ok=solved(i),c=choices(i,san);
+  setup(i);show('play');$('ask').hidden=true;$('reveal').hidden=false;dots();
+  const best=legal.find(m=>m.san===p.best);
+  draw(game,last,legal.find(m=>m.san===san),best,!ok);
+  const engine='<b>'+p.best+'</b> is the top engine move'+(ok?', and you played it.':'.');
+  stamp(ok?'Found it!':'Missed it',ok?'hi':'lo');
+  $('pct').textContent=p.find+'%';
+  $('said').textContent=`of players ${WHO[i]} chose ${p.best}. `+(ok?'You found it too: 100 points.':`You played ${san}${c.mine?`, as ${c.mine}% did`:''}: 0 points.`);
+  $('best').innerHTML=engine+(p.line.length>1?'<br><span class="small">Best line: '+p.line.join(' ')+'</span>':'');
+  $('topHead').textContent='What players '+WHO[i]+' chose';
+  $('top').innerHTML=c.html;
+  $('note').textContent=`${p.kind}, ${p.theme}. These percentages are estimates from Maia, an AI trained on human games, corrected using ${info.tacticGames.toLocaleString()} real games.`;
+  $('next').textContent=i<4?'Next puzzle':'See my result';
+}
+function finish(){
+  show('done');const s=stats(),t=total();
+  $('score').innerHTML=t+' <small>/ 500</small>';
+  $('sum').textContent=`Blunderdle ${day}. Tap a puzzle to look at it again.`;
+  $('list').innerHTML=today.map((p,i)=>`<button type="button" class="res" data-i="${i}" aria-pressed="false">${icon(PIECE(i))}<span>${GROUP[i]}</span><small>${st.moves[i]}, ${p.find}% find it</small><strong>${pts(i)}</strong></button>`).join('');
+  $('stats').innerHTML=[[s.streak,'day streak'],[Math.max(s.top||0,s.streak),'highest streak'],[s.played,'days played'],[s.best,'best score']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('');
+  look(4);tick();
+}
+/* Full-screen score: the number counts up while a pawn fills with green, full at 500 */
+const PAWN={top:16,foot:88};
+$('pawn').innerHTML=`<path d="${SHAPE.p}" fill="#000"/><g clip-path="url(#cp)"><rect id="fill" x="0" width="100" fill="#3fae2a"/></g><path d="${SHAPE.p}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>`;
+function level(n){
+  const h=(PAWN.foot-PAWN.top)*n/500;
+  $('count').textContent=Math.round(n);$('fill').setAttribute('y',PAWN.foot-h);$('fill').setAttribute('height',h);
+}
+let landed;
+function bigScore(first){
+  clearTimeout(landed);
+  const t=total(),long=900+t*3.6,from=performance.now()+350;
+  $('bigSaid').textContent=`Your score is ${t} out of 500`;level(first&&!calm.matches?0:t);$('big').showModal();
+  if(!first||calm.matches||!t)return; /* the count, fill and sound only play the first time */
+  if(soundOn&&audio)try{hush();voice=audio.createGain();voice.gain.value=.8;voice.connect(audio.destination);pour(audio,voice,audio.currentTime+.35,t,long/1000)}catch{}
+  const step=now=>{const k=Math.min(1,Math.max(0,(now-from)/long));level(t*easeUp(k));if(k<1&&$('big').open)requestAnimationFrame(step)};
+  requestAnimationFrame(step);landed=setTimeout(()=>level(t),long+450); /* the score always lands, even if the browser skips frames */
+}
+function look(i){
+  setup(i);draw(game,last,legal.find(m=>m.san===st.moves[i]),legal.find(m=>m.san===today[i].best),!solved(i));
+  document.querySelectorAll('.res').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+}
+const reset=nextDay();
+function tick(){
+  if(dayNo()!==day){$('next5').textContent=$('clock').textContent='New puzzles are ready.';if(st.seen>=5||!st.moves.length)location.reload();return}
+  const s=Math.max(0,Math.floor((reset-Date.now())/1000));
+  $('next5').textContent=$('clock').textContent='Next five in '+[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
+}
+async function route(){
+  if(!st.on){show('start');poster();fetchDay().catch(()=>{});return}
+  try{await fetchDay()}catch{show('start');poster();$('begin').textContent="Didn't load. Try again";return}
+  if(st.seen<st.moves.length)return reveal(st.seen);
+  st.moves.length<5?ask():finish();
+}
+
+$('pick').addEventListener('submit',e=>{e.preventDefault();wake();
+  st=load(KEY)||st;if(!st.on){st.on=true;save(KEY,st)}
+  route();scrollTo(0,0)});
+$('move').addEventListener('input',()=>{typed();st.draft=$('move').value;save(KEY,st)});
+$('form').addEventListener('submit',e=>{e.preventDefault();
+  const m=typed(true);if(!m){$('move').focus();return}
+  const kept=load(KEY); /* another tab may already have answered */
+  if(kept&&kept.moves.length>st.moves.length){st=kept;return route()}
+  st.moves.push(m.san);st.draft='';save(KEY,st);
+  if(st.moves.length===5){
+    const s=stats();
+    if(s.last!==day){s.streak=s.last===day-1?s.streak+1:1;s.played++;s.last=day}
+    s.top=Math.max(s.top||0,s.streak);s.best=Math.max(s.best,total());save(STATS,s);
+  }
+  reveal(st.moves.length-1);fx(solved(st.moves.length-1));$('said').focus({preventScroll:true})});
+$('next').addEventListener('click',()=>{fxOff();wake();st.seen=st.moves.length;save(KEY,st);route();scrollTo(0,0);if(st.moves.length===5)bigScore(true)});
+$('answers').addEventListener('click',()=>$('big').close());
+$('big').addEventListener('close',hush);
+$('again').addEventListener('click',()=>bigScore());
+$('list').addEventListener('click',e=>{const b=e.target.closest('.res');if(b)look(+b.dataset.i)});
+$('copy').addEventListener('click',async()=>{
+  const text=`Blunderdle ${day}: ${total()}/500\n${today.map((_,i)=>solved(i)?'🟩':'🟨').join('')}\nUnder 500 to 2000+\n${location.origin+location.pathname.replace(/index\.html$/,"")}`;
+  try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}catch{$('copy').textContent='Copying was blocked by the browser'}
+  setTimeout(()=>$('copy').textContent='Copy result to share',2000)});
+$('sound').setAttribute('aria-pressed',soundOn);
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;save('crowdmoves:sound',soundOn);$('sound').setAttribute('aria-pressed',soundOn);if(!soundOn)hush()});
+$('help').addEventListener('click',()=>$('guide').showModal());
+$('close').addEventListener('click',()=>$('guide').close());
+setInterval(tick,1000);
+route();
+
+$('foot').textContent=`Percentages are estimates from Maia-3, a model of human chess from the University of Toronto, corrected using ${info.tacticGames.toLocaleString()} real Lichess games. Lichess ratings are matched to Chess.com rapid ratings with the ChessGoals survey. Not affiliated with or endorsed by Lichess, Chess.com, ChessGoals or the Maia team. `;
+$('foot').insertAdjacentHTML('beforeend','<a href="about.html" style="color:inherit">How it works, privacy and credits</a>');
+}
+</script>
+</body>
+</html>

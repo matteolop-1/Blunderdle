@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Blunderdle works</title>
+<meta name="description" content="Five chess puzzles a day, one for each rating group from under 500 to 2000 and up. Find the best move, then see how many players would have found it.">
+<meta name="theme-color" content="#121110">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="canonical" href="https://blunderdle.com/about.html">
+<meta property="og:url" content="https://blunderdle.com/about.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How Blunderdle works">
+<meta property="og:description" content="Five chess puzzles a day, one for each rating group from under 500 to 2000 and up. Find the best move, then see how many players would have found it.">
+<meta property="og:image" content="https://blunderdle.com/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<style>
+body{margin:0;color:#f6f2ec;color-scheme:dark;font:600 17px/1.6 Nunito,"Trebuchet MS",sans-serif;background:repeating-conic-gradient(#121110 0 25%,#181614 0 50%) 0 0/180px 180px}
+main{max-width:640px;margin:auto;padding:28px 16px 48px}
+h1,h2{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.1;letter-spacing:.3px;text-wrap:balance}
+h1{font-size:40px;margin:0 0 16px}h2{font-size:25px;margin:34px 0 8px}p{margin:0 0 12px}
+a{color:#8dbdf7}
+.go{display:inline-block;margin-top:22px;padding:15px 26px;border:3px solid #4b453e;border-radius:12px;background:#a81c18;color:#fff;font:400 22px/1.1 "Lilita One","Arial Black",sans-serif;text-decoration:none;box-shadow:4px 4px 0 #6e1512}
+</style>
+</head>
+<body>
+<main>
+<h1>How Blunderdle works</h1>
+<p>Everyone gets the same five puzzles each day, one for each rating group, from under 500 up to 2000 and above. You type the best move, then see what percentage of players in that group would have played it. New puzzles arrive at 2 a.m. Central time.</p>
+<h2>Where the puzzles come from</h2>
+<p>All 10,990 puzzles come from real games in the <a href="https://database.lichess.org/">Lichess open database</a>. That's enough for 2,198 days, about six years, before one repeats.</p>
+<h2>Where the percentages come from</h2>
+<p>They are estimates. <a href="https://github.com/CSSLab/maia3">Maia-3</a>, a model from the University of Toronto that predicts the moves people actually play, gives the chance that a player of a given rating picks each move. Those chances are then corrected with a logistic regression fitted to 8,228 real Lichess games.</p>
+<p>On games held back for testing, the squared error of the predictions (the Brier score, where lower is better) was 0.157. Using only the ratings gave 0.200, and always guessing the average gave 0.222.</p>
+<p>The real games start at a blitz rating of about 800, so the numbers for players under 500 lean mostly on Maia.</p>
+<h2>What the ratings mean</h2>
+<p>The groups are meant to match Chess.com rapid ratings. Lichess ratings run differently, so they are matched using the <a href="https://chessgoals.com/rating-comparison/">ChessGoals rating survey</a>. The match is approximate.</p>
+<h2>Your privacy</h2>
+<p>Blunderdle has no accounts, ads or tracking, and never asks for your name, email or age. Your answers, score, streak and sound setting are saved only in your own browser and are never sent to Blunderdle. Clearing your browser's data erases them.</p>
+<p>Two companies help deliver the page, and like any web host they receive your IP address when it loads. GitHub hosts the site and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs IP addresses for security</a>. Google supplies the lettering through <a href="https://fonts.google.com/">Google Fonts</a>. Blunderdle doesn't see or keep those records.</p>
+<h2>Credits</h2>
+<p>Puzzles and games: the <a href="https://database.lichess.org/">Lichess open database</a>, released under Creative Commons CC0.</p>
+<p>Move predictions: Maia-3, by the Computational Social Science Lab at the University of Toronto, described in &ldquo;Chessformer: A Unified Architecture for Chess Modeling&rdquo; (Monroe et al., 2026). The model was run ahead of time, and the site doesn't include it.</p>
+<p>Move rules: <a href="chess.js">chess.js</a>, copyright 2020 Jeff Hlywa, under the BSD 2-Clause license printed at the top of that file.</p>
+<p>Lettering: Lilita One by Juan Montoreano and Nunito by the Nunito Project Authors, both under the SIL Open Font License.</p>
+<p>The board, pieces, logo and sounds were made for this game.</p>
+<h2>The fine print</h2>
+<p>Blunderdle is a free, independent project. It isn't affiliated with, sponsored by or endorsed by Lichess, Chess.com, ChessGoals, the University of Toronto or anyone else named here, and those names belong to their owners. The game is provided as is, without any guarantee that it's always available or free of mistakes.</p>
+<a class="go" href="./">Play today's puzzles</a>
+</main>
+</body>
+</html>
